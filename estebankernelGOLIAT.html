@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>GOLIAT (Alpha v0.1)</title>
+ <meta name="theme-color" content="#0d1f2d">
+ <meta name="mobile-web-app-capable" content="yes">
+ <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+ <meta name="apple-mobile-web-app-title" content="GOLIAT">
+
+ <script>
+ const manifest = {
+ "name": "GOLIAT Alpha",
+ "short_name": "GOLIAT",
+ "start_url": "./",
+ "display": "standalone",
+ "background_color": "#0d1f2d",
+ "theme_color": "#0d1f2d",
+ "icons": [{
+ "src": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%230d1f2d'/><path d='M30,75 C25,60 35,45 40,40 C38,35 35,32 30,30 C40,28 48,32 52,25 C55,20 50,12 58,10 C62,15 60,22 65,25 C72,28 78,22 80,30 C75,34 72,36 75,42 C80,45 85,42 82,50 C78,55 70,52 65,60 C60,68 65,75 70,80 C55,82 45,80 30,75 Z' fill='%2300b4d8'/><circle cx='62' cy='22' r='3' fill='%23ef4444'/></svg>",
+ "sizes": "512x512",
+ "type": "image/svg+xml",
+ "purpose": "any maskable"
+ }]
+ };
+ const blob = new Blob([JSON.stringify(manifest)], {type: 'application/json'});
+ const link = document.createElement('link');
+ link.rel = 'manifest';
+ link.href = URL.createObjectURL(blob);
+ document.head.appendChild(link);
+ </script>
+
+ <style>
+ :root {
+ --bg-brushed-metal:
+repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 2px),
+ linear-gradient(90deg, #08121a 0%, #0f2332 20%, #0a1824 35%, #152e40 50%, #0c1a26 65%, #18364b 80%, #08121a 100%);
+ --bg-silver-dark: #08121a;
+ --bg-silver-card: linear-gradient(135deg, rgba(15,35,50,0.95) 0%, rgba(8,18,26,0.95) 100%);
+ --bg-sidebar-theme: linear-gradient(135deg, #152e40 0%, #0d1f2d 50%, #060e14 100%);
+ --sidebar-item-bg: linear-gradient(135deg, rgba(20,45,65,0.9) 0%, rgba(10,22,32,0.9) 100%);
+ --sidebar-text: #f8fafc;
+ --sidebar-subtext: #e2e8f0;
+ --font-family: 'Calibri', 'Segoe UI', Candara, Segoe, Optima, Arial, sans-serif;
+ --base-font-size: 15px;
+ }
+
+ * {
+ box-sizing: border-box;
+ margin: 0;
+ padding: 0;
+ font-family: var(--font-family);
+ font-weight: bold;
+ text-transform: uppercase;
+ }
+
+ html { font-size: var(--base-font-size); }
+
+ body {
+ background: var(--bg-brushed-metal);
+ color: #ffffff;
+ display: flex;
+ flex-direction: column;
+ height: 100vh;
+ overflow: hidden;
+ }
+
+ header {
+ background: linear-gradient(135deg, #08121a, #152e40);
+ border-bottom: 3px solid;
+ border-image: linear-gradient(135deg, #00b4d8, #0077b6) 1;
+ height: 55px;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ padding: 0 16px;
+ flex-shrink: 0;
+ box-shadow: 0 4px 15px rgba(0,0,0,0.8);
+ }
+
+ .header-title {
+ font-size: 1.1rem;
+ font-weight: 800;
+ letter-spacing: 1.5px;
+ background: linear-gradient(135deg, #ffffff, #90e0ef);
+ -webkit-background-clip: text;
+ -webkit-text-fill-color: transparent;
+ }
+
+ .btn-metallic, .btn-link-item {
+ background: linear-gradient(to bottom, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.12) 30%, #0b253a 48%, #04121d 52%, #0a2840 80%, #134063 100%) !important;
+ border: 1.5px solid #00d4ff !important;
+ border-radius: 8px !important;
+ color: #ffffff !important;
+ padding: 6px 14px !important;
+ cursor: pointer;
+ font-size: 0.8rem;
+ font-weight: 800;
+ letter-spacing: 1px;
+ text-decoration: none;
+ text-align: center;
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ position: relative;
+ box-shadow: 0 0 8px rgba(0, 212, 255, 0.6), inset 0 1px 2px rgba(255,255,255,0.7), inset 0 -2px 4px rgba(0,0,0,0.8) !important;
+ transition: all 0.2s ease-in-out;
+ text-shadow: 0 0 5px rgba(0, 212, 255, 0.8), 0 2px 4px rgba(0,0,0,0.9);
+ overflow: hidden;
+ }
+
+ .btn-metallic:hover, .btn-link-item:hover {
+ border-color: #79eaff !important;
+ box-shadow: 0 0 14px rgba(0, 230, 255, 0.9), inset 0 2px 4px rgba(255,255,255,0.85) !important;
+ filter: brightness(1.2);
+ transform: translateY(-1px) scale(1.01);
+ }
+
+ .app-container {
+ display: flex;
+ flex: 1;
+ position: relative;
+ overflow: hidden;
+ }
+
+ .sidebar-left {
+ position: absolute;
+ left: -280px; top: 0; width: 280px; height: 100%;
+ background: var(--bg-sidebar-theme);
+ border-right: 3px solid #00b4d8;
+ transition: left 0.3s ease;
+ z-index: 100;
+ display: flex;
+ flex-direction: column;
+ box-shadow: 5px 0 25px rgba(0,0,0,0.9);
+ }
+ .sidebar-left.open { left: 0; }
+
+ .sidebar-right {
+ position: absolute;
+ right: -300px; top: 0; width: 300px; height: 100%;
+ background: var(--bg-sidebar-theme);
+ border-left: 3px solid #00b4d8;
+ transition: right 0.3s ease;
+ z-index: 100;
+ display: flex;
+ flex-direction: column;
+ box-shadow: -5px 0 25px rgba(0,0,0,0.9);
+ }
+ .sidebar-right.open { right: 0; }
+
+ .sidebar-header {
+ padding: 14px 16px;
+ border-bottom: 2px solid #0077b6;
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ background: rgba(8, 18, 26, 0.8);
+ }
+
+ .sidebar-content { overflow-y: auto; flex: 1; padding: 12px; }
+
+ .menu-item {
+ padding: 9px 14px;
+ margin-bottom: 8px;
+ background: linear-gradient(to bottom, rgba(255,255,255,0.18) 0%, #0d283e 50%, #051421 100%);
+ border: 1.5px solid #00b4d8;
+ border-radius: 8px;
+ cursor: pointer;
+ color: #ffffff;
+ text-align: center;
+ font-size: 0.85rem;
+ }
+ .menu-item:hover { filter: brightness(1.2); transform: translateX(4px); }
+
+ .overlay {
+ position: absolute;
+ top: 0; left: 0; width: 100%; height: 100%;
+ background: rgba(0,0,0,0.7);
+ display: none;
+ z-index: 99;
+ }
+ .overlay.open { display: block; }
+
+ .workspace {
+ flex: 1;
+ display: grid;
+ grid-template-columns: 240px 1fr 280px;
+ grid-template-rows: 1fr;
+ gap: 14px;
+ padding: 16px;
+ overflow: hidden;
+ background: transparent;
+ }
+
+ .dash-col {
+ display: flex;
+ flex-direction: column;
+ gap: 10px;
+ overflow-y: auto;
+ }
+
+ .dash-card {
+ background: var(--bg-silver-card);
+ border: 2px solid #00b4d8;
+ border-radius: 10px;
+ padding: 12px;
+ box-shadow: 0 6px 20px rgba(0, 180, 216, 0.25);
+ }
+
+ .dash-title {
+ font-size: 0.85rem;
+ color: #90e0ef;
+ margin-bottom: 8px;
+ border-bottom: 1.5px solid #0077b6;
+ padding-bottom: 4px;
+ letter-spacing: 1px;
+ }
+
+ .btn-grid-green {
+ display: grid;
+ grid-template-columns: repeat(2, 1fr);
+ gap: 8px;
+ }
+
+ .btn-green-item {
+ background: linear-gradient(to bottom, #2d6a4f 0%, #1b4332 50%, #081c15 100%) !important;
+ border: 1.5px solid #52b788 !important;
+ border-radius: 6px !important;
+ color: #ffffff !important;
+ padding: 9px 4px !important;
+ font-size: 0.72rem;
+ text-align: center;
+ cursor: pointer;
+ text-decoration: none;
+ box-shadow: 0 0 8px rgba(82, 183, 136, 0.4), inset 0 1px 2px rgba(255,255,255,0.3) !important;
+ transition: all 0.2s;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ }
+ .btn-green-item:hover {
+ border-color: #74c69d !important;
+ box-shadow: 0 0 12px rgba(116, 198, 157, 0.8) !important;
+ transform: scale(1.02);
+ }
+
+ .rainmeter-widget {
+ background: linear-gradient(135deg, rgba(12,28,42,0.9), rgba(6,14,20,0.95));
+ border: 1.5px solid #00b4d8;
+ border-radius: 8px;
+ padding: 12px;
+ text-align: center;
+ }
+
+ .clock-display {
+ font-size: 1.8rem;
+ font-weight: 900;
+ background: linear-gradient(135deg, #ffffff, #00d4ff);
+ -webkit-background-clip: text;
+ -webkit-text-fill-color: transparent;
+ letter-spacing: 2px;
+ margin: 6px 0;
+ text-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+ }
+
+ footer {
+ background: linear-gradient(135deg, #08121a, #152e40);
+ border-top: 3px solid #00b4d8;
+ height: 36px;
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ padding: 0 16px;
+ font-size: 0.8rem;
+ color: #ffffff;
+ flex-shrink: 0;
+ text-transform: none;
+ }
+ </style>
+</head>
+<body>
+
+ <header>
+ <button class="btn-metallic" onclick="toggleSidebar('left')">☰ Menú</button>
+ <div class="header-title">GOLIAT (Alpha v0.1)</div>
+ <div style="display:flex; gap:8px;">
+ <button class="btn-metallic" onclick="toggleSidebar('right')" title="Ajustes">⚙️ Ajustes</button>
+ <button class="btn-metallic" onclick="exportData()" title="Exportar">💾 Exportar</button>
+ </div>
+ </header>
+
+ <div class="app-container">
+ <div class="overlay" id="overlay" onclick="closeSidebars()"></div>
+
+ <nav class="sidebar-left" id="sidebarLeft">
+ <div class="sidebar-header">
+ <span>Menú Principal</span>
+ <button class="btn-metallic" onclick="toggleSidebar('left')">✕</button>
+ </div>
+ <div class="sidebar-content">
+ <div class="menu-item" onclick="selectMode('links')">🌐 Portada / Links</div>
+ <div class="menu-item" onclick="window.open('https://gemini.google.com','_blank')">Gemini IA</div>
+ <div class="menu-item" onclick="window.open('https://chatgpt.com','_blank')">ChatGPT</div>
+ <div class="menu-item" onclick="window.open('https://x.com/i/grok','_blank')">Grok</div>
+ <div class="menu-item" onclick="window.open('https://www.youtube.com','_blank')">YouTube</div>
+ <div class="menu-item" onclick="window.open('https://x.com','_blank')">X.com</div>
+ <div class="menu-item" onclick="window.open('https://www.pinterest.com','_blank')">Pinterest</div>
+ <div class="menu-item" onclick="window.open('https://www.academia.edu','_blank')">Academia.edu</div>
+ </div>
+ </nav>
+
+ <aside class="sidebar-right" id="sidebarRight">
+ <div class="sidebar-header">
+ <span>Ajustes</span>
+ <button class="btn-metallic" onclick="toggleSidebar('right')">✕</button>
+ </div>
+ <div class="sidebar-content">
+ <div style="padding:10px; font-size:0.8rem;">Configuración de sistema activa.</div>
+ </div>
+ </aside>
+
+ <main class="workspace" id="workspace">
+ <!-- COLUMNA 1: INTELIGENCIAS ARTIFICIALES -->
+ <div class="dash-col">
+ <div class="dash-card">
+ <div class="dash-title">INTELIGENCIAS ARTIFICIALES</div>
+ <div class="btn-grid-green">
+ <a href="https://chatgpt.com" target="_blank" class="btn-green-item">ChatGPT</a>
+ <a href="https://gemini.google.com" target="_blank" class="btn-green-item">Gemini</a>
+ <a href="https://claude.ai" target="_blank" class="btn-green-item">Claude</a>
+ <a href="https://www.perplexity.ai" target="_blank" class="btn-green-item">Perplexity</a>
+ <a href="https://copilot.microsoft.com" target="_blank" class="btn-green-item">Copilot</a>
+ <a href="https://chat.deepseek.com" target="_blank" class="btn-green-item">DeepSeek</a>
+ <a href="https://x.com/i/grok" target="_blank" class="btn-green-item">Grok</a>
+ <a href="https://chat.qwenlm.ai" target="_blank" class="btn-green-item">Qwen</a>
+ <a href="https://kimi.moonshot.cn" target="_blank" class="btn-green-item">Kimi</a>
+ <a href="https://www.midjourney.com" target="_blank" class="btn-green-item">Midjourney</a>
+ <a href="https://poe.com" target="_blank" class="btn-green-item">Poe</a>
+ <a href="https://huggingface.co/chat" target="_blank" class="btn-green-item">Hugging Face</a>
+ </div>
+ </div>
+ </div>
+
+ <!-- COLUMNA 2: WIDGET RAINMETER, RELOJ Y GRILLA PRINCIPAL -->
+ <div class="dash-col" style="flex: 2;">
+ <div class="rainmeter-widget">
+ <div style="font-size:0.85rem; color:#90e0ef;">29 Oct · TALCA</div>
+ <div class="clock-display" id="liveClock">14:28:45</div>
+ <div style="font-size:0.75rem; color:#aaa; margin-bottom: 8px;">29 Octubre 2026</div>
+ <a href="https://www.meteored.cl/tiempo-en_Talca-America+Sur-Chile-Maule--1-18263.html" target="_blank" class="btn-green-item" style="width: 100%; display: flex; justify-content: center; align-items: center; padding: 8px;">METEORED</a>
+ </div>
+
+ <div class="dash-card">
+ <div class="dash-title">ACCESOS PRINCIPALES</div>
+ <div class="btn-grid-green">
+ <a href="https://mail.google.com" target="_blank" class="btn-green-item">Gmail</a>
+ <a href="https://www.df.cl" target="_blank" class="btn-green-item">DF.cl</a>
+ <a href="https://www.ine.cl" target="_blank" class="btn-green-item">INE</a>
+ <a href="https://www.bcentral.cl" target="_blank" class="btn-green-item">Banco Central</a>
+ <a href="https://news.google.com" target="_blank" class="btn-green-item">Google News</a>
+ <a href="https://www.youtube.com" target="_blank" class="btn-green-item">YouTube</a>
+ <a href="https://www.pinterest.com" target="_blank" class="btn-green-item">Pinterest</a>
+ <a href="https://x.com" target="_blank" class="btn-green-item">X.com</a>
+ <a href="https://www.academia.edu" target="_blank" class="btn-green-item">Academia.edu</a>
+ </div>
+ </div>
+ </div>
+
+ <!-- COLUMNA 3: RED Y DISPOSITIVOS USB -->
+ <div class="dash-col">
+ <div class="dash-card">
+ <div class="dash-title">NETWORK</div>
+ <div style="font-size:0.75rem; line-height:1.5; color:#e2e8f0; margin-bottom: 10px;">
+ IP LOCAL: 192.168.1.100<br>
+ VELOCIDAD DE INTERNET:<br>
+ UP: 12.8 MBPS | DN: 85.2 MBPS
+ </div>
+ <a href="https://www.speedtest.net/es" target="_blank" class="btn-green-item" style="width: 100%; padding: 8px;">TEST SPEEDTEST</a>
+ </div>
+
+ <div class="dash-card">
+ <div class="dash-title">USB DEVICES</div>
+ <div style="font-size:0.75rem; line-height:1.4; color:#e2e8f0;">
+ • Logitech G502<br>
+ • USB-C Drive (128GB)<br>
+ • Mic Headset
+ </div>
+ </div>
+ </div>
+ </main>
+ </div>
+
+ <footer>
+ <span>Microsoft Store / GOLIAT v0.1</span>
+ <span>estebankernel@gmail.com</span>
+ </footer>
+
+ <script>
+ function toggleSidebar(side) {
+ if (side === 'left') {
+ document.getElementById('sidebarLeft').classList.toggle('open');
+ document.getElementById('sidebarRight').classList.remove('open');
+ } else {
+ document.getElementById('sidebarRight').classList.toggle('open');
+ document.getElementById('sidebarLeft').classList.remove('open');
+ }
+ document.getElementById('overlay').classList.toggle('open',
+ document.getElementById('sidebarLeft').classList.contains('open') ||
+ document.getElementById('sidebarRight').classList.contains('open'));
+ }
+
+ function closeSidebars() {
+ document.getElementById('sidebarLeft').classList.remove('open');
+ document.getElementById('sidebarRight').classList.remove('open');
+ document.getElementById('overlay').classList.remove('open');
+ }
+
+ function updateClock() {
+ const now = new Date();
+ const hours = String(now.getHours()).padStart(2, '0');
+ const minutes = String(now.getMinutes()).padStart(2, '0');
+ const seconds = String(now.getSeconds()).padStart(2, '0');
+ document.getElementById('liveClock').innerText = `${hours}:${minutes}:${seconds}`;
+ }
+ setInterval(updateClock, 1000);
+ updateClock();
+
+ function exportData() {
+ alert('Configuración y respaldo exportados con éxito.');
+ }
+ </script>
+</body>
+</html>
